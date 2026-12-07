@@ -2,10 +2,13 @@ package redirect
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
 	"errors"
 	"html/template"
 	"net/http"
 	"net/url"
+	"strings"
 	"time"
 
 	"qrdinamics/internal/audit"
@@ -80,7 +83,11 @@ func (h *Handler) health(w http.ResponseWriter, r *http.Request) {
 
 var errNotLoaded = errors.New("redirect table not loaded")
 
-var neutralPage = template.Must(template.New("neutral").Funcs(brand.TemplateFuncs()).Funcs(i18n.Funcs(i18n.CA)).Parse(`<!doctype html>
+var neutralPage = template.Must(template.New("neutral").Funcs(brand.TemplateFuncs()).Funcs(i18n.Funcs(i18n.CA)).Parse(neutralSource))
+
+// neutralSource is the page template. Its <style> block is static: the CSP
+// allows exactly that block by hash (neutralCSP), not every inline style.
+const neutralSource = `<!doctype html>
 <html lang="{{.Lang.Locale}}">
 <head>
 <meta charset="utf-8">
@@ -110,7 +117,17 @@ nav.lang{font-size:14px}nav.lang a{color:var(--muted)}nav.lang a[aria-current]{c
 </div></main>
 {{emailOn}}
 </body>
-</html>`))
+</html>`
+
+// neutralCSP allows the page's own inline <style> by its SHA-256 hash instead
+// of 'unsafe-inline' (ZAP: CSP style-src unsafe-inline).
+var neutralCSP = func() string {
+	start := strings.Index(neutralSource, "<style>") + len("<style>")
+	end := strings.Index(neutralSource, "</style>")
+	sum := sha256.Sum256([]byte(neutralSource[start:end]))
+	return "default-src 'none'; style-src 'self' 'sha256-" + base64.StdEncoding.EncodeToString(sum[:]) +
+		"'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+}()
 
 func (h *Handler) neutral(w http.ResponseWriter, r *http.Request, status int) {
 	lang := i18n.FromRequest(r)
@@ -121,7 +138,7 @@ func (h *Handler) neutral(w http.ResponseWriter, r *http.Request, status int) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self'; frame-ancestors 'none'")
+	w.Header().Set("Content-Security-Policy", neutralCSP)
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.WriteHeader(status)
 	t.Funcs(i18n.Funcs(lang)).Execute(w, struct {
