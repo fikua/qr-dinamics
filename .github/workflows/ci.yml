@@ -1,6 +1,6 @@
 name: CI
 
-# Shared workflows: fikua/fikua-ci-workflows (ADR 0018). Publishes
+# Shared workflows: fikua/fikua-platform-ci-workflows (ADR 0018). Publishes
 # fikua/qr-dinamics (both binaries) on every push to main once the tests pass;
 # deploying it is a separate step (fikua-platform-iac/projects/qr-dinamics).
 on:
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   test:
-    uses: fikua/fikua-ci-workflows/.github/workflows/go-ci.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
+    uses: fikua/fikua-platform-ci-workflows/.github/workflows/go-ci.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
     with:
       postgres: true
       # The integration tests share one database: one package at a time.
@@ -28,14 +28,14 @@ jobs:
 
   gitleaks:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
-    uses: fikua/fikua-ci-workflows/.github/workflows/gitleaks.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
+    uses: fikua/fikua-platform-ci-workflows/.github/workflows/gitleaks.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
 
   sonar:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     permissions:
       contents: read
       pull-requests: read
-    uses: fikua/fikua-ci-workflows/.github/workflows/sonar.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
+    uses: fikua/fikua-platform-ci-workflows/.github/workflows/sonar.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
     with:
       postgres: true
       coverpkg: ./internal/...
@@ -48,7 +48,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: fikua/fikua-ci-workflows/.github/workflows/image-release.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
+    uses: fikua/fikua-platform-ci-workflows/.github/workflows/image-release.yml@2d40554f8f019fc7e0968d97e6dc27f2b4778352  # v1.1.0
     with:
       image: qr-dinamics
     secrets:
