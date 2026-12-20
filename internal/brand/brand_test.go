@@ -11,9 +11,9 @@ func TestRoutes(t *testing.T) {
 	mux := http.NewServeMux()
 	Routes(mux)
 	for path, ctype := range map[string]string{
-		"/brand/brand.css":              "text/css",
-		"/brand/inter-latin-wght.woff2": "font/woff2",
-		"/brand/fikua-icon.svg":         "image/svg+xml",
+		"/brand/brand.css":            "text/css",
+		"/brand/Geist-Variable.woff2": "font/woff2",
+		"/brand/fikua-icon.svg":       "image/svg+xml",
 	} {
 		w := httptest.NewRecorder()
 		mux.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
