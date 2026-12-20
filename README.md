@@ -13,7 +13,7 @@ Two Go binaries, one Docker image, and Postgres:
 | `/panel` (`cmd/panel`) | 8080 | Owner's panel (server-rendered HTML): sign-up, QR codes, scan statistics. Applies the database migrations. Can be restricted to Cloudflare Access. |
 | `/redirect` (`cmd/redirect`) | 8081 | Public host: the product landing page at `/`, the legal pages, and `GET /{code}` → 302 to the current destination. Answers from an in-memory table synced every `SYNC_INTERVAL` and saved to a local snapshot, so it starts and answers while the database is down. Records scans in batches, off the request path. |
 
-Code is organized by domain: `internal/accounts`, `internal/qrcodes`, `internal/redirect`, `internal/privacy` (export, erasure, retention), `internal/legal` (legal pages), `internal/landing` (public landing page), `internal/brand` (Fikua look and feel: tokens, self-hosted Inter font, icon; light palette only), `internal/safety`, `internal/access` and `internal/web`; `internal/panel` assembles the panel.
+Code is organized by domain: `internal/accounts`, `internal/qrcodes`, `internal/redirect`, `internal/privacy` (export, erasure, retention), `internal/legal` (legal pages), `internal/landing` (public landing page), `internal/brand` (Fikua look and feel: tokens, self-hosted Geist font, icon; light palette only), `internal/safety`, `internal/access` and `internal/web`; `internal/panel` assembles the panel.
 
 ## Development
 
@@ -65,7 +65,7 @@ What the code guarantees, and where:
 | No trackers | one first-party, strictly necessary session cookie; no analytics, so no consent banner. Adding any tracker requires a banner that blocks it until accepted |
 | E-mails | transactional only, with a footer saying why they are sent; marketing e-mails will need a one-click unsubscribe link and `List-Unsubscribe` |
 | Accessibility (WCAG 2.1 AA) | brand colour tokens checked by `TestPaletteMeetsWCAG` (`internal/brand`); skip link, visible focus, labelled form controls, alt text on the QR image, keyboard-only operable |
-| Open-source licences | Inter font (SIL OFL 1.1) self-hosted, licence shown on `/legal/llicencies`; `make licenses` regenerates `internal/legal/third_party_licenses.txt` (all permissive: MIT, BSD-3-Clause, Apache-2.0); CI fails if it is out of date |
+| Open-source licences | Geist font (SIL OFL 1.1) self-hosted, licence shown on `/legal/llicencies`; `make licenses` regenerates `internal/legal/third_party_licenses.txt` (all permissive: MIT, BSD-3-Clause, Apache-2.0); CI fails if it is out of date |
 
 The legal texts are a starting point written without legal advice; have them reviewed before opening the panel to the public.
 

@@ -1,5 +1,5 @@
 // Package brand serves the Fikua visual identity shared by every page: the
-// colour tokens and base styles (brand.css), the self-hosted Inter font
+// colour tokens and base styles (brand.css), the self-hosted Geist font
 // (no third-party font requests) and the Fikua icon.
 package brand
 
@@ -38,10 +38,10 @@ func Hash(parts ...[]byte) string {
 	return hex.EncodeToString(h.Sum(nil))[:10]
 }
 
-// FontLicense is the Inter font licence (SIL OFL 1.1), shown on the
+// FontLicense is the Geist font licence (SIL OFL 1.1), shown on the
 // third-party licences page as the licence requires.
 func FontLicense() string {
-	b, _ := assets.ReadFile("assets/inter-LICENSE.txt")
+	b, _ := assets.ReadFile("assets/Geist-OFL.txt")
 	return string(b)
 }
 

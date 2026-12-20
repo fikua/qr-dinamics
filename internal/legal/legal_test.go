@@ -91,7 +91,7 @@ func TestPublishedFactsMatchCode(t *testing.T) {
 	}
 	_, body, _ := serve(t, Info{}, "/legal/llicencies")
 	if !strings.Contains(body, "SIL Open Font License") {
-		t.Fatal("the Inter font licence must be shown")
+		t.Fatal("the Geist font licence must be shown")
 	}
 	if !strings.Contains(thirdPartyLicenses, "github.com/jackc/pgx/v5") || !strings.Contains(thirdPartyLicenses, "Apache License") {
 		t.Fatal("third-party licences file looks incomplete; run make licenses")
