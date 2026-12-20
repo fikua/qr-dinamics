@@ -1,7 +1,7 @@
 name: CI
 
 # Shared workflows: fikua/fikua-platform-ci-workflows (ADR 0018). Publishes
-# fikua/qr-dinamics (both binaries) on every push to main once the tests pass;
+# ghcr.io/fikua/qr-dinamics (both binaries) on every push to main once the tests pass;
 # deploying it is a separate step (fikua-platform-iac/projects/qr-dinamics).
 on:
   push:
@@ -51,6 +51,4 @@ jobs:
     uses: fikua/fikua-platform-ci-workflows/.github/workflows/image-release.yml@07c053a221cd7fe6b9f6d21a36010d98131da80a  # v1.5.0
     with:
       image: qr-dinamics
-    secrets:
-      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
-      DOCKER_TOKEN: ${{ secrets.DOCKER_TOKEN }}
+      dockerhub: false

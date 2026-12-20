@@ -71,7 +71,7 @@ The legal texts are a starting point written without legal advice; have them rev
 
 ## Releases and deployment
 
-Every push to `main` runs the tests and publishes `fikua/qr-dinamics:latest` and `:sha-<commit>` to Docker Hub ([release.yml](.github/workflows/release.yml)). CodeQL and SonarQube Cloud analyse every push and pull request.
+Every push to `main` runs the tests and publishes `ghcr.io/fikua/qr-dinamics:latest` and `:sha-<commit>` ([ci.yml](.github/workflows/ci.yml)). CodeQL and SonarQube Cloud analyse every push and pull request.
 
 Deployment configuration lives in `fikua-platform-iac/projects/qr-dinamics/`: redirect at `https://qr.fikua.com`, panel at `https://qr-app.fikua.com` (closed beta behind Cloudflare Access).
 
