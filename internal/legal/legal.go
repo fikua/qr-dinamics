@@ -1,6 +1,8 @@
-// Package legal serves the legal pages (legal notice, privacy policy, terms,
-// cookie policy, third-party licences). Both binaries mount it: the panel
-// for its users and the public redirect host for people who scan a code.
+// Package legal serves the third-party licences, and sends every other legal
+// page to its text at fikua.com (fikua-website legal/qr-dinamics; fikua-docs
+// docs/legal/README.md: every Fikua application uses the texts of fikua.com).
+// Both binaries mount it: the panel for its users and the public redirect
+// host for people who scan a code.
 package legal
 
 import (
@@ -16,11 +18,13 @@ import (
 )
 
 // Version is the version of the terms and privacy policy. Keep it equal to
-// accounts.LegalVersion: accounts record which version each owner accepted.
+// accounts.LegalVersion (accounts record which version each owner accepted)
+// and to the version that fikua-website legal/apps.js shows.
 const Version = "2026-11-12"
 
-// Retention values shown in the privacy policy. They mirror the constants
-// in internal/privacy (tested there).
+// Retention values that the privacy policy at fikua.com publishes. They mirror
+// the constants in internal/privacy (tested here): a change of either changes
+// fikua-website legal/qr-dinamics/privacy.*.html too.
 const (
 	ScanRetentionMonths   = 24
 	UnverifiedAccountDays = 30
@@ -28,25 +32,9 @@ const (
 	BackupDays            = 30
 )
 
-// Holder identifies who provides the service (LSSI art. 10). While any field
-// is empty the pages say the data is pending, and the panel must stay
-// closed (config refuses a public panel without it).
-type Holder struct {
-	Name    string
-	TaxID   string
-	Address string
-}
-
-// Complete reports whether every mandatory field is set.
-func (h Holder) Complete() bool { return h.Name != "" && h.TaxID != "" && h.Address != "" }
-
 // Info is what the pages need to know about the deployment.
 type Info struct {
-	Holder              Holder
-	ContactEmail        string
-	PanelURL            string
-	RedirectURL         string
-	SafeBrowsingEnabled bool
+	ContactEmail string
 }
 
 //go:embed templates
@@ -73,6 +61,19 @@ var Pages = []Page{
 	{"llicencies", "Llicències de tercers"},
 }
 
+// licences is the only page served here.
+const licences = "llicencies"
+
+// AtFikua is the address of a page at fikua.com, in a language; "" for the
+// licences, which stay here.
+func AtFikua(lang i18n.Lang, slug string) string {
+	doc, ok := map[string]string{"avis-legal": "notice", "privacitat": "privacy", "termes": "terms", "cookies": "cookies"}[slug]
+	if !ok {
+		return ""
+	}
+	return "https://fikua.com/" + string(lang) + "/legal/qr-dinamics/" + doc + "/"
+}
+
 type pageKey struct {
 	lang i18n.Lang
 	slug string
@@ -90,8 +91,6 @@ type pageData struct {
 	Page               Page
 	Lang               i18n.Lang
 	Pages              []Page
-	Version            string
-	Retention          map[string]int
 	ThirdPartyLicenses string
 	FontLicense        string
 	Year               int
@@ -102,14 +101,18 @@ type pageData struct {
 func NewHandler(info Info) (*Handler, error) {
 	h := &Handler{info: info, pages: map[pageKey]*template.Template{}}
 	for _, lang := range i18n.All {
-		for _, p := range Pages {
-			t, err := template.New("layout.html").Funcs(brand.TemplateFuncs()).Funcs(i18n.Funcs(lang)).
-				ParseFS(templateFS, "templates/layout.html", "templates/"+string(lang)+"/"+p.Slug+".html")
-			if err != nil {
-				return nil, err
+		funcs := template.FuncMap{"legalURL": func(slug string) string {
+			if url := AtFikua(lang, slug); url != "" {
+				return url
 			}
-			h.pages[pageKey{lang, p.Slug}] = t
+			return "/legal/" + slug
+		}}
+		t, err := template.New("layout.html").Funcs(brand.TemplateFuncs()).Funcs(i18n.Funcs(lang)).Funcs(funcs).
+			ParseFS(templateFS, "templates/layout.html", "templates/"+string(lang)+"/"+licences+".html")
+		if err != nil {
+			return nil, err
 		}
+		h.pages[pageKey{lang, licences}] = t
 	}
 	return h, nil
 }
@@ -123,13 +126,18 @@ func (h *Handler) Routes(mux *http.ServeMux) {
 	})
 	mux.HandleFunc("GET /legal/{page}", h.page)
 	mux.HandleFunc("GET /legal/{$}", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/legal/avis-legal", http.StatusSeeOther)
+		http.Redirect(w, r, AtFikua(i18n.FromRequest(r), "avis-legal"), http.StatusSeeOther)
 	})
 }
 
 func (h *Handler) page(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("page")
 	lang := i18n.FromRequest(r)
+	if url := AtFikua(lang, slug); url != "" {
+		// 302: where the texts live is a decision that can change.
+		http.Redirect(w, r, url, http.StatusFound)
+		return
+	}
 	t, ok := h.pages[pageKey{lang, slug}]
 	if !ok {
 		http.NotFound(w, r)
@@ -142,11 +150,7 @@ func (h *Handler) page(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	data := pageData{
-		Info: h.info, Page: page, Lang: lang, Pages: Pages, Version: Version,
-		Retention: map[string]int{
-			"ScanMonths": ScanRetentionMonths, "UnverifiedDays": UnverifiedAccountDays,
-			"SessionDays": SessionDays, "BackupDays": BackupDays,
-		},
+		Info: h.info, Page: page, Lang: lang, Pages: Pages,
 		ThirdPartyLicenses: thirdPartyLicenses,
 		FontLicense:        brand.FontLicense(),
 		BrandV:             brand.Version,

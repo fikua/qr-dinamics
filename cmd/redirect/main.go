@@ -74,12 +74,7 @@ func run() error {
 	}
 	defer pool.Close()
 
-	legalPages, err := legal.NewHandler(legal.Info{
-		Holder:       legal.Holder(cfg.Legal),
-		ContactEmail: cfg.ContactEmail,
-		PanelURL:     cfg.PanelBaseURL,
-		RedirectURL:  cfg.PublicBaseURL,
-	})
+	legalPages, err := legal.NewHandler(legal.Info{ContactEmail: cfg.ContactEmail})
 	if err != nil {
 		return err
 	}
