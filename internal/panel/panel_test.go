@@ -133,9 +133,14 @@ func TestOwnerJourney(t *testing.T) {
 	if h.Get("Location") != "/login" {
 		t.Fatalf("anonymous /qr -> %q", h.Get("Location"))
 	}
-	for _, p := range []string{"/legal/avis-legal", "/legal/privacitat", "/legal/termes", "/legal/cookies", "/legal/llicencies"} {
-		code, _, _ := c.get(p)
-		expect(t, p, code, http.StatusOK)
+	code, _, _ = c.get("/legal/llicencies")
+	expect(t, "licences", code, http.StatusOK)
+	for _, p := range []string{"/legal/avis-legal", "/legal/privacitat", "/legal/termes", "/legal/cookies"} {
+		code, _, h := c.get(p)
+		expect(t, p, code, http.StatusFound)
+		if !strings.HasPrefix(h.Get("Location"), "https://fikua.com/") {
+			t.Fatalf("%s -> %q", p, h.Get("Location"))
+		}
 	}
 	code, body, _ := c.get("/register")
 	expect(t, "register form", code, http.StatusOK)
