@@ -57,7 +57,8 @@ What the code guarantees, and where:
 
 | Requirement | How |
 | --- | --- |
-| Legal notice, privacy policy, terms, cookie policy, third-party licences | `internal/legal`, served at `/legal/*` by both binaries; linked from every panel page and the neutral page |
+| Legal notice, privacy policy, terms, cookie policy | At fikua.com, `fikua.com/<lang>/legal/qr-dinamics/...` (fikua-website `legal/qr-dinamics`; fikua-docs `docs/legal/README.md`). `/legal/*` here redirects there in the reader's language; `internal/legal` keeps the published facts (retention, terms version) tested against the code |
+| Third-party licences | `internal/legal`, served at `/legal/llicencies` by both binaries |
 | Terms accepted explicitly, marketing consent separate | unticked checkboxes at sign-up; every decision is stored with its version and time in `consents` |
 | Data export and erasure (GDPR arts. 15, 17, 20) | `/compte`: JSON of everything, CSV of QR codes, account deletion (password + typed confirmation) |
 | Retention | `internal/privacy`: scans 24 months, unverified accounts 30 days, expired sessions and tokens; purged daily. Tested against the numbers the privacy policy shows |
@@ -67,7 +68,7 @@ What the code guarantees, and where:
 | Accessibility (WCAG 2.1 AA) | brand colour tokens checked by `TestPaletteMeetsWCAG` (`internal/brand`); skip link, visible focus, labelled form controls, alt text on the QR image, keyboard-only operable |
 | Open-source licences | Geist font (SIL OFL 1.1) self-hosted, licence shown on `/legal/llicencies`; `make licenses` regenerates `internal/legal/third_party_licenses.txt` (all permissive: MIT, BSD-3-Clause, Apache-2.0); CI fails if it is out of date |
 
-The legal texts are a starting point written without legal advice; have them reviewed before opening the panel to the public.
+The legal texts are a starting point written without legal advice; have them reviewed before opening the panel to the public. Before it opens, the texts at fikua.com must name the holder (`LEGAL_HOLDER_*`), and Google Safe Browsing if `SAFE_BROWSING_API_KEY` is set.
 
 ## Releases and deployment
 

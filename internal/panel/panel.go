@@ -40,13 +40,7 @@ func New(cfg config.Panel, d Deps) (*Panel, error) {
 	if err != nil {
 		return nil, err
 	}
-	legalPages, err := legal.NewHandler(legal.Info{
-		Holder:              legal.Holder(cfg.Legal),
-		ContactEmail:        cfg.ContactEmail,
-		PanelURL:            cfg.PanelBaseURL,
-		RedirectURL:         cfg.RedirectBaseURL,
-		SafeBrowsingEnabled: cfg.SafeBrowsingKey != "",
-	})
+	legalPages, err := legal.NewHandler(legal.Info{ContactEmail: cfg.ContactEmail})
 	if err != nil {
 		return nil, err
 	}

@@ -51,6 +51,9 @@ type Redirect struct {
 }
 
 // LegalHolder identifies who provides the service (legal notice, LSSI art. 10).
+// The legal texts are at fikua.com (fikua-website legal/qr-dinamics): while it
+// is incomplete they say that the data is pending. Before the panel opens,
+// they name the holder, and Google Safe Browsing when SAFE_BROWSING_API_KEY is set.
 // Optional while the panel is closed; required before it is public.
 type LegalHolder struct {
 	Name    string

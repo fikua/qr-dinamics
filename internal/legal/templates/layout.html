@@ -14,12 +14,10 @@
 <main id="content" class="page">
 <header><a class="brand" href="/"><img src="/brand/fikua-icon.svg" alt="" width="28" height="28"> {{t "QR dinàmics"}}</a></header>
 <nav class="legal" aria-label="{{t "Textos legals"}}">
-{{range .Pages}}<a href="/legal/{{.Slug}}"{{if eq .Slug $.Page.Slug}} aria-current="page"{{end}}>{{t .Title}}</a>{{end}}
+{{range .Pages}}<a href="{{legalURL .Slug}}"{{if eq .Slug $.Page.Slug}} aria-current="page"{{end}}>{{t .Title}}</a>{{end}}
 </nav>
 <article>
 <h1>{{t .Page.Title}}</h1>
-{{if ne .Page.Slug "llicencies"}}<p class="meta">{{t "Versió"}} {{.Version}}</p>{{end}}
-{{if ne .Lang "ca"}}<p class="translation-note">{{t "Aquest text es facilita traduït per comoditat. En cas de discrepància, preval la versió en català."}}</p>{{end}}
 {{template "body" .}}
 </article>
 </main>
@@ -28,5 +26,3 @@
 {{emailOn}}
 </body>
 </html>
-
-{{define "holder"}}{{if .Holder.Complete}}<p>{{.Holder.Name}}, {{t "amb NIF"}} {{.Holder.TaxID}} {{t "i domicili a"}} {{.Holder.Address}}.</p>{{else}}<p class="pending">{{t "Dades del titular pendents de publicació: el servei és en beta tancada i encara no s'ofereix al públic."}}</p>{{end}}{{end}}
